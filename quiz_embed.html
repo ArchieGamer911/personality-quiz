@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Me Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: #fff; padding: 1.5rem; }
+  .quiz-wrap { max-width: 600px; margin: 0 auto; }
+  .q-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .q-text { font-size: 16px; font-weight: 500; color: #111; margin: 0 0 1rem; }
+  .q-num { font-size: 12px; color: #888; margin: 0 0 0.5rem; }
+  .option-btn { display: block; width: 100%; text-align: left; background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 14px; color: #111; cursor: pointer; transition: background 0.15s; }
+  .option-btn:hover { background: #ebebeb; }
+  .option-btn.selected { border: 2px solid #7F77DD; background: #EEEDFE; color: #3C3489; }
+  .progress-bar { height: 4px; background: #e0e0e0; border-radius: 99px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: #7F77DD; border-radius: 99px; transition: width 0.3s; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+  .nav-btn { background: transparent; border: 1px solid #ccc; border-radius: 8px; padding: 8px 20px; font-size: 14px; color: #111; cursor: pointer; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.primary { background: #7F77DD; color: white; border-color: #7F77DD; }
+  .result-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 2rem; text-align: center; }
+  .result-emoji { font-size: 48px; margin-bottom: 0.75rem; }
+  .result-type { font-size: 22px; font-weight: 500; color: #111; margin: 0 0 0.5rem; }
+  .result-desc { font-size: 15px; color: #555; line-height: 1.6; margin: 0 0 1.5rem; }
+  .trait-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+  .trait-badge { font-size: 12px; padding: 4px 12px; border-radius: 8px; background: #EEEDFE; color: #3C3489; }
+  .restart-btn { background: transparent; border: 1px solid #ccc; border-radius: 8px; padding: 10px 24px; font-size: 14px; color: #111; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="quiz-wrap">
+  <div id="quiz-area"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "How do you usually spend your free time?",
+    options: [
+      { label: "Hanging out with friends", type: "social" },
+      { label: "Reading, gaming, or solo hobbies", type: "creative" },
+      { label: "Being active — sports or outdoors", type: "active" },
+      { label: "Watching shows or just relaxing", type: "chill" }
+    ]
+  },
+  {
+    text: "What subject do you enjoy most?",
+    options: [
+      { label: "Art, music, or creative writing", type: "creative" },
+      { label: "Math or science", type: "analytical" },
+      { label: "History or English", type: "social" },
+      { label: "PE or any hands-on class", type: "active" }
+    ]
+  },
+  {
+    text: "Pick your ideal weekend:",
+    options: [
+      { label: "Exploring somewhere new", type: "active" },
+      { label: "Chilling at home doing nothing", type: "chill" },
+      { label: "Hanging with a big group of people", type: "social" },
+      { label: "Working on a personal project", type: "creative" }
+    ]
+  },
+  {
+    text: "How do people who know you describe you?",
+    options: [
+      { label: "Funny and outgoing", type: "social" },
+      { label: "Calm and easygoing", type: "chill" },
+      { label: "Creative and unique", type: "creative" },
+      { label: "Driven and energetic", type: "active" }
+    ]
+  },
+  {
+    text: "What matters most to you?",
+    options: [
+      { label: "Having close friends and family", type: "social" },
+      { label: "Learning and growing as a person", type: "analytical" },
+      { label: "Having fun and living in the moment", type: "chill" },
+      { label: "Achieving my goals", type: "active" }
+    ]
+  }
+];
+
+const results = {
+  social: {
+    emoji: "🤝",
+    type: "The People Person",
+    desc: "You light up any room you walk into. You care deeply about the people around you and thrive when you're connecting with others. Your energy is contagious and you make everyone feel welcome.",
+    traits: ["Friendly", "Loyal", "Outgoing", "Empathetic"]
+  },
+  creative: {
+    emoji: "🎨",
+    type: "The Creative Soul",
+    desc: "You see the world differently than most. You're imaginative, expressive, and love finding new ways to create or express yourself. You bring originality to everything you do.",
+    traits: ["Imaginative", "Expressive", "Original", "Thoughtful"]
+  },
+  active: {
+    emoji: "⚡",
+    type: "The Go-Getter",
+    desc: "You're driven, energetic, and always moving toward something. Whether it's a sport, a goal, or an adventure — you bring intensity and passion to everything you take on.",
+    traits: ["Motivated", "Energetic", "Focused", "Bold"]
+  },
+  chill: {
+    emoji: "😌",
+    type: "The Calm One",
+    desc: "You're the person everyone comes to when they need to de-stress. You have a laid-back energy that puts people at ease. You know how to enjoy the moment without overthinking.",
+    traits: ["Relaxed", "Easygoing", "Patient", "Present"]
+  },
+  analytical: {
+    emoji: "🔍",
+    type: "The Deep Thinker",
+    desc: "You love understanding how things work. You ask questions others don't think to ask and you're always digging deeper. Your mind is one of your greatest strengths.",
+    traits: ["Curious", "Logical", "Perceptive", "Focused"]
+  }
+};
+
+let current = 0;
+let answers = [];
+
+function render() {
+  const area = document.getElementById('quiz-area');
+  if (current >= questions.length) { showResult(area); return; }
+  const q = questions[current];
+  const progress = (current / questions.length) * 100;
+  area.innerHTML = `
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="q-card">
+      <p class="q-num">Question ${current + 1} of ${questions.length}</p>
+      <p class="q-text">${q.text}</p>
+      ${q.options.map((o, i) => `
+        <button class="option-btn${answers[current] === i ? ' selected' : ''}" onclick="select(${i})">${o.label}</button>
+      `).join('')}
+      <div class="nav-row">
+        <button class="nav-btn" onclick="go(-1)" ${current === 0 ? 'disabled' : ''}>Back</button>
+        <button class="nav-btn primary" onclick="go(1)" ${answers[current] === undefined ? 'disabled' : ''}>${current === questions.length - 1 ? 'See my result' : 'Next'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function select(i) { answers[current] = i; render(); }
+function go(dir) { current += dir; render(); }
+
+function showResult(area) {
+  const counts = {};
+  answers.forEach((ansIdx, qIdx) => {
+    const type = questions[qIdx].options[ansIdx].type;
+    counts[type] = (counts[type] || 0) + 1;
+  });
+  const top = Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+  const r = results[top] || results['chill'];
+  area.innerHTML = `
+    <div class="result-card">
+      <div class="result-emoji">${r.emoji}</div>
+      <p class="result-type">${r.type}</p>
+      <p class="result-desc">${r.desc}</p>
+      <div class="trait-row">${r.traits.map(t => `<span class="trait-badge">${t}</span>`).join('')}</div>
+      <button class="restart-btn" onclick="restart()">Take it again</button>
+    </div>
+  `;
+}
+
+function restart() { current = 0; answers = []; render(); }
+render();
+</script>
+</body>
+</html>
